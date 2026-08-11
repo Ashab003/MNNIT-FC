@@ -1,3 +1,11 @@
 spring:
   application:
     name: mnnit-fc
+  datasource:
+    username: neondb_owner
+    url: ***REMOVED***
+    password: ***REMOVED***
+    jpa:
+      hibernate:
+        ddl-auto: none
+      show-sql: 'true'
