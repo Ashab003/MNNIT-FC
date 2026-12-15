@@ -1,6 +1,7 @@
 package com.example.mnnit_fc.admin;
 
 
+import com.example.mnnit_fc.admin.dto.PendingRequestDTO;
 import com.example.mnnit_fc.auth.dto.ApproveRequestDTO;
 import com.example.mnnit_fc.auth.dto.ApproveResponseDTO;
 import com.example.mnnit_fc.auth.dto.RejectRequestDTO;
@@ -11,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
@@ -18,6 +21,11 @@ public class AdminController {
 
     private final AdminService adminService;
     private final PlayerService playerService;
+
+    @GetMapping("/pending-requests")
+    public ResponseEntity<List<PendingRequestDTO>> getPendingRequests(){
+        return ResponseEntity.ok(adminService.getPendingRequests());
+    }
 
     @PutMapping("/approve-request/{regNumber}")
     public ResponseEntity<ApproveResponseDTO> approvePlayer(@PathVariable String regNumber){

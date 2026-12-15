@@ -1,5 +1,6 @@
 package com.example.mnnit_fc.match.entity;
 
+import com.example.mnnit_fc.core.enums.MatchStatus;
 import com.example.mnnit_fc.team.entity.Team;
 import com.example.mnnit_fc.tournament.entity.Tournament;
 import com.example.mnnit_fc.tournament.entity.TournamentGroup;
@@ -47,4 +48,16 @@ public class Match {
     // Nullable: Only populated if matchStage == 'KNOCKOUT'
     @Column(name = "knockout_round")
     private String knockoutRound; // 'Quarter-Final', 'Semi-Final', etc.
+
+    // Result. Null until the admin enters a score.
+    @Column(name = "home_score")
+    private Integer homeScore;
+
+    @Column(name = "away_score")
+    private Integer awayScore;
+
+    // Nullable so existing rows survive the schema update; null is treated as SCHEDULED.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private MatchStatus status;
 }

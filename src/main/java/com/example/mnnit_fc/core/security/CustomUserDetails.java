@@ -1,11 +1,13 @@
 package com.example.mnnit_fc.core.security;
 
+import com.example.mnnit_fc.core.enums.Role;
 import com.example.mnnit_fc.player.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
 public class CustomUserDetails implements UserDetails {
 
@@ -18,7 +20,12 @@ public class CustomUserDetails implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // Maps your Role enum (e.g., ROLE_ADMIN) into a Spring Security Authority
-        return Collections.singleton(new SimpleGrantedAuthority(user.getRole().name()));
+        SimpleGrantedAuthority role = new SimpleGrantedAuthority(user.getRole().name());
+        // A super admin keeps ROLE_ADMIN and also gets ROLE_SUPER_ADMIN (only while they are still an admin)
+        if (user.isSuperAdmin() && user.getRole() == Role.ROLE_ADMIN) {
+            return List.of(role, new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"));
+        }
+        return Collections.singleton(role);
     }
 
     @Override

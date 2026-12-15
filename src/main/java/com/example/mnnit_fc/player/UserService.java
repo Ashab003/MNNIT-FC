@@ -1,7 +1,9 @@
 package com.example.mnnit_fc.player;
 
-import com.example.mnnit_fc.auth.dto.FullNameResponseDTO;
+import com.example.mnnit_fc.auth.dto.MeResponseDTO;
+import com.example.mnnit_fc.player.entity.PlayerProfile;
 import com.example.mnnit_fc.player.entity.User;
+import com.example.mnnit_fc.player.repo.PlayerProfileRepository;
 import com.example.mnnit_fc.player.repo.UserRepository;
 import com.example.mnnit_fc.core.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PlayerProfileRepository playerProfileRepository;
 
     public User getUserById(String id){
         return userRepository.findById(id).orElseThrow(
@@ -54,9 +57,18 @@ public class UserService {
         return getCurrentUser().getUserId();
     }
 
-    public FullNameResponseDTO getUserFullName() {
-        return new FullNameResponseDTO(
-                getCurrentUser().getName()
+    public MeResponseDTO getMe() {
+        User user = getCurrentUser();
+        return new MeResponseDTO(
+                user.getUserId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole().name(),
+                // Profiles share the registration number; look it up rather than touching the lazy relation
+                playerProfileRepository.findByRegistrationNumber(user.getUserId())
+                        .map(PlayerProfile::getProfileId)
+                        .orElse(null),
+                user.isSuperAdmin()
         );
     }
 }

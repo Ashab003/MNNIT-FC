@@ -31,10 +31,11 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    // Who is logged in: lets the frontend restore a session and pick the right screens by role.
     @GetMapping("/me")
-    public ResponseEntity<FullNameResponseDTO> me(){
+    public ResponseEntity<MeResponseDTO> me(){
         return ResponseEntity.ok(
-                userService.getUserFullName()
+                userService.getMe()
         );
     }
 

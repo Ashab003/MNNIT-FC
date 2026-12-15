@@ -50,4 +50,8 @@ public class User {
 
     @Column(name = "graduation_year", nullable = false)
     private Integer graduationYear;
+
+    // Super admin: an admin who can also make or remove other admins (existing rows get false)
+    @Column(name = "is_super_admin", nullable = false, columnDefinition = "boolean default false")
+    private boolean superAdmin;
 }

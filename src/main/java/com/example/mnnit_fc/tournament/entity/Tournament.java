@@ -24,10 +24,18 @@ public class Tournament {
     private String name;
 
     @Column(nullable = false)
-    private String status; // 'ACTIVE', 'COMPLETED', etc.
+    private String status; // 'UPCOMING', 'ONGOING' or 'COMPLETED'
+
+    @Column(name = "start_date")
+    private LocalDateTime startDate;
 
     @Column(name = "end_date")
     private LocalDateTime endDate;
+
+    // Winning team, set by an admin once the tournament is over.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "champion_team_id")
+    private Team champion;
 
     @OneToMany(mappedBy = "tournament", cascade = CascadeType.ALL)
     private List<Team> teams;

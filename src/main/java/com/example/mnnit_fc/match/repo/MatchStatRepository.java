@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 public interface MatchStatRepository extends JpaRepository<MatchStat, Long> {
     @Query(value = """
         SELECT 
@@ -23,4 +25,20 @@ public interface MatchStatRepository extends JpaRepository<MatchStat, Long> {
     PlayerStatsProjection getPlayerStats(@Param("regNumber") String regNumber);
 
 
+
+    List<MatchStat> findByMatch_MatchId(Long matchId);
+
+    List<MatchStat> findByMatch_Tournament_TournamentId(Long tournamentId);
+
+    List<MatchStat> findByPlayer_ProfileId(Long profileId);
+
+    void deleteByMatch_MatchId(Long matchId);
+
+    // Career totals for every player who has a stat line: [profileId, appearances, goals, assists]
+    @Query("""
+        SELECT ms.player.profileId, COUNT(ms), COALESCE(SUM(ms.goals), 0), COALESCE(SUM(ms.assists), 0)
+        FROM MatchStat ms
+        GROUP BY ms.player.profileId
+        """)
+    List<Object[]> careerTotals();
 }

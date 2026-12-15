@@ -3,6 +3,7 @@ package com.example.mnnit_fc.core.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -37,9 +38,15 @@ public class SpringSecurity {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/**", // Groups all auth endpoints
+                                "/api/public/**", // Public site: tournaments, players, awards (read-only)
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
+                        // Making and removing admins is for the super admin only
+                        .requestMatchers("/api/super-admin/**").hasRole("SUPER_ADMIN")
+                        // Creating and deleting whole tournaments is also super admin only (editing them stays with admins)
+                        .requestMatchers(HttpMethod.POST, "/api/admin/tournaments").hasRole("SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/tournaments/*").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

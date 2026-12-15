@@ -20,4 +20,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
             nativeQuery = true
     )
     Long totalAttendance(@Param("playerId") Long playerId);
+
+    // How many sessions have an attendance record for this player (present or not)
+    long countByPlayer_ProfileId(Long profileId);
 }
